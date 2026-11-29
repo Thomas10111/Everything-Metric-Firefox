@@ -1,8 +1,18 @@
 {
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs",
+    "lint": "web-ext lint",
+    "build": "web-ext build",
+    "sign": "node test.mjs && web-ext sign"
+  },
   "dependencies": {
     "@types/node": "^20.6.4",
     "eslint": "^8.50.0",
     "jshint": "^2.13.6",
     "typescript": "^5.2.2"
+  },
+  "devDependencies": {
+    "web-ext": "^10.8.0"
   }
 }
