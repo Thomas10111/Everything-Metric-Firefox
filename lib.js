@@ -1299,6 +1299,16 @@ function replaceOtherUnit(text, match, conversion, matchIn, isUK, useMM, useGiga
     return insertAt(text, metStr, insertIndex);
 }
 
+/** Return whether the ’ at the given position closes a quotation opened with ‘
+ *  @param {string} text - The text containing the ’
+ *  @param {number} index - The position of the ’ in text
+ *  @return {boolean} - True when an unclosed ‘ appears before index
+*/
+function closesSingleQuotation(text, index) {
+    const before = text.substring(0, index);
+    return before.lastIndexOf('‘') > before.lastIndexOf('’');
+}
+
 /** Return a new string where all occurrences of other non-metric units have been converted to metric
  *  @param {string} text - The original text
  *  @param {boolean} convertTablespoon - Whether to convert tablespoons
@@ -1333,6 +1343,9 @@ function replaceOtherUnits(text, convertTablespoon, convertTeaspoon, degWithoutF
         if (convertTeaspoon && unitsTeaspoon.regex !== undefined && unitsTeaspoon.regex.test(unit)) {
             text = replaceOtherUnit(text, match, unitsTeaspoon, matchIn, isUK, useMM, useGiga, useRounding, useBold, useBrackets);
             continue;
+        }
+        if (unit === '’' && closesSingleQuotation(text, (match.index || 0) + fullmatch.indexOf('’'))) {
+            continue; // “‘north of 15’” is a quotation, not 15 feet
         }
         for (const conversion of conversions) {
             if (conversion.regex !== undefined && conversion.regex.test(unit)) {

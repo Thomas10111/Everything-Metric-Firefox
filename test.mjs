@@ -209,6 +209,19 @@ function testReplaceOtherUnits() {
     assert.equal(replaceOtherUnits('30 miles²', false, false, false, false, false, false, false, false, false, false, false), '30 miles² (77.7 km²)˜');
 }
 
+function testClosingQuoteIsNotFeet() {
+    // A closing ’ that ends a ‘quotation’ is not a feet symbol
+    // (theguardian.com, 2026-11-29)
+    setIncludeImproperSymbols(true);
+    const convert = (/** @type{string} */ text) => replaceAll(text, false, false, false, false, true, false, true, false, false, false, false, false, false, false);
+    const headline = 'Chris Van Hollen says he has ‘north of 15’ votes days before Senate leader election';
+    assert.equal(convert(headline), headline);
+    assert.equal(convert('‘We need 15’'), '‘We need 15’');
+    // a ’ used as a feet symbol outside a quotation is still converted
+    assert.equal(convert('a 6’ fence'), 'a 6’ (1.83 m)˜ fence');
+    assert.equal(convert('‘nice’ said the 6’ man'), '‘nice’ said the 6’ (1.83 m)˜ man');
+}
+
 function testReplacePoundsAndOunces() {
     assert.equal(replacePoundsAndOunces('1 lb 2 oz', false, false, false, false), '1 lb 2 oz (0.51 kg)˜');
 }
@@ -326,6 +339,7 @@ function main() {
     testReplaceFeetAndInchesSymbol();
     testReplaceMilesPerGallon();
     testReplaceOtherUnits();
+    testClosingQuoteIsNotFeet();
     testReplacePoundsAndOunces();
     testReplaceSurfaceInFeet();
     testReplaceSurfaceInInches();
