@@ -348,6 +348,19 @@ function testCubicYardsAndMiles() {
     assert.equal(convertWithQuotes('5 cubic pounds'), '5 cubic pounds');
 }
 
+function testCountBeforeValue() {
+    // a count before a value is not part of the number (“2 10” is not 210)
+    assert.equal(convertWithQuotes('2 10-inch pizzas'), '2 10-inch (25.4 cm)˜ pizzas');
+    assert.equal(convertWithQuotes('2 10 inch pizzas'), '2 10 inch (25.4 cm)˜ pizzas');
+    assert.equal(convertWithQuotes('3 2-lb bags'), '3 2-lb (910 g)˜ bags');
+    assert.equal(convertWithQuotes('2 100-foot towers'), '2 100-foot (30.48 m)˜ towers');
+    // a space still separates thousands when three digits follow
+    assert.equal(convertWithQuotes('10 000 ft'), '10 000 ft (3,048 m)˜');
+    assert.equal(convertWithQuotes('12 345 678 lbs'), '12 345 678 lbs (5,599,900.78 kg)˜');
+    assert.equal(convertWithQuotes('1 000-2 000 ft'), '1 000-2 000 ft (304.8 to 609.6 m)˜');
+    assert.equal(convertWithQuotes('2 1/2 inches'), '2 1/2 inches (6.35 cm)˜');
+}
+
 function testReplacePoundsAndOunces() {
     assert.equal(replacePoundsAndOunces('1 lb 2 oz', false, false, false, false), '1 lb 2 oz (0.51 kg)˜');
 }
@@ -471,6 +484,7 @@ function main() {
     testQuotationMarkIsNotInches();
     testUnitJoinedToNextWord();
     testCubicYardsAndMiles();
+    testCountBeforeValue();
     testReplacePoundsAndOunces();
     testReplaceSurfaceInFeet();
     testReplaceSurfaceInInches();

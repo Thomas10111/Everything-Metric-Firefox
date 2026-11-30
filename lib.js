@@ -9,10 +9,14 @@ const skipempty = '^(?:\\s+)?';
 
 // A main number may start with a sign, and a leading . or , must be followed
 // by a digit, so that “Elev. 7 ft” is read as 7 and not as .7
+// A space separates thousands only when exactly three digits follow it, so
+// “2 10-inch pizzas” is 2 pizzas of 10 inches and not 210 inches; three digits
+// joined to a word by a hyphen are not thousands either (“2 100-foot towers”)
+const mainNumberPattern = '(?:[+\\-−]?(?:\\d|[.,]\\d)(?:[\\d,.]|[  ](?=\\d{3}(?!\\d|-[A-Za-z])))*(?:e[+\\-]?[0-9]+)?)';
 const numberPattern = [
     '(',
             // main number
-            '(?:[+\\-−]?(?:\\d|[.,]\\d)[\\d,  \\.]*(?:e[+\-]?[0-9]+)?)',
+            mainNumberPattern,
         '|',
             // fraction
             '(?:',
@@ -24,7 +28,7 @@ const numberPattern = [
             ')',
         '|',
             // main number
-            '(?:[+\\-−]?(?:\\d|[.,]\\d)[\\d,  \\.]*(?:e[+\-]?[0-9]+)?)',
+            mainNumberPattern,
             '(?:\\s*|-)',
             // fraction
             '(?:',
