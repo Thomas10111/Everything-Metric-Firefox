@@ -9,6 +9,21 @@ and installed as its own add-on, `everything-metric@thomas10111` (see
 Every fix comes with a test in `test.mjs`. Quotations of page text below are
 verbatim, so they keep their original punctuation.
 
+## 3.5.4 (2026-11-30)
+
+### Fixed
+
+- Cubic yards and cubic miles are converted, to m³ and km³: "332,500,000
+  cubic miles" now gets (1,385,920,457 km³) instead of (0 ). A unit that has
+  no volume ("cubic pounds") is left as it is instead of getting (0 ).
+- A count before a value is no longer joined to it: "2 10-inch pizzas" now
+  gets (25 cm) instead of (533 cm), and "3 2-lb bags" gets (910 g) instead
+  of (14.51 kg). A space only separates thousands when exactly three digits
+  follow it ("10 000 ft"), and not when those digits are joined to a word
+  by a hyphen ("2 100-foot towers"). On the test page, "Up to 7 3,5”
+  harddrives" no longer becomes 735 inches; the comma decimal "3,5" is
+  still read as 35 inches.
+
 ## 3.5.3 (2026-11-29)
 
 ### Fixed
