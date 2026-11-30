@@ -27,6 +27,9 @@ verbatim, so they keep their original punctuation.
   "3-5 lbs" no longer becomes (-2,270 g) and "½-1 cup" no longer becomes
   (-237 mL). This applies to units written as words or abbreviations; values
   with the ' and " symbols, such as 14-16", still have this bug.
+- A number joined to letters by a hyphen is a name, not a value, and is no
+  longer converted: "the F-16 ft", and "H-7'" on the test page, which used to
+  become (-213 cm).
 
 ## 3.5.2 (2026-11-29)
 

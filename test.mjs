@@ -283,6 +283,9 @@ function testRanges() {
     assert.equal(convertWithQuotes('Braking, 70–0 mph'), 'Braking, 70–0 mph (113 to 0 km/h)˜');
     // a number after “x” belongs to a size
     assert.equal(convertWithQuotes('2 x 4 - 8 ft'), '2 x 4 - 8 ft (2.44 m)˜');
+    // a number glued to letters by a hyphen is a name, not a value
+    assert.equal(convertWithQuotes('the F-16 ft'), 'the F-16 ft');
+    assert.equal(convertWithQuotes("H-7' D-5'"), "H-7' D-5'");
     // not a range: a minus sign after a space, “and” without “between”
     // (the converted value itself is wrong, -2,270 g, because negative values switch to
     // the smaller unit; that is a separate bug)

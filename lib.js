@@ -1352,6 +1352,9 @@ function replaceOtherUnit(text, match, conversion, matchIn, isUK, useMM, useGiga
     const numberIndex = (match.index || 0) + fullmatch.indexOf(impStr);
     // a - glued to a digit or a letter before it is a hyphen, not a minus sign
     const hyphenated = /^[-−]/.test(impStr) && /[0-9A-Za-zÀ-ɏ¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(text.charAt(numberIndex - 1));
+    if (hyphenated && /[A-Za-zÀ-ɏ]/.test(text.charAt(numberIndex - 1))) {
+        return text; // “the F-16 ft”: a number glued to letters is a name
+    }
     const parsed = parseNumber(hyphenated ? impStr.substring(1) : impStr);
     if (parsed === null) {
         return text;
