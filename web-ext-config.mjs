@@ -10,6 +10,7 @@ export default {
         'package.json',
         'package-lock.json',
         'test.mjs',
+        'test-known-bugs.mjs',
         'tsconfig.json',
         'types.d.ts',
         'web-ext-config.mjs',

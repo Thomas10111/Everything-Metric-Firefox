@@ -2,6 +2,7 @@
   "private": true,
   "scripts": {
     "test": "node test.mjs",
+    "test:known-bugs": "node test-known-bugs.mjs",
     "lint": "web-ext lint",
     "build": "web-ext build",
     "sign": "node test.mjs && web-ext sign"
