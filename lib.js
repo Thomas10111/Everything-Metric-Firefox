@@ -780,6 +780,9 @@ function replaceSurfaceInFeet(text, convertBracketed, useMM, useRounding, useBol
         if (!shouldConvert(match[0], convertBracketed)) {
             continue;
         }
+        if (match[3] === '’' && closesSingleQuotation(text, match.index + match[0].lastIndexOf('’'))) {
+            continue; // “‘3 x 4’” is a quotation, not a surface in feet
+        }
 
         const dim1 = match[1];
         const dim2 = match[2];
@@ -1299,14 +1302,44 @@ function replaceOtherUnit(text, match, conversion, matchIn, isUK, useMM, useGiga
     return insertAt(text, metStr, insertIndex);
 }
 
+const letter = /[A-Za-zÀ-ɏ]/;
+
+/** Return whether the ’ at the given position is an apostrophe inside a word, as in “it’s”
+ *  @param {string} text - The text containing the ’
+ *  @param {number} index - The position of the ’ in text
+ *  @return {boolean} - True when the ’ has a letter on both sides
+*/
+function isApostrophe(text, index) {
+    return letter.test(text.charAt(index - 1)) && letter.test(text.charAt(index + 1));
+}
+
+// A ‘ that shortens a word (“the ‘90s”, “class of ‘99”, “‘til”, “rock ‘n’ roll”)
+// instead of opening a quotation. Two digits followed by ’ (“‘15’”) or by a
+// size (“‘30 x 40’”) are a quoted number, not a shortened year.
+// Sticky, so it can be tested at a position without copying the text.
+const elisionAfterOpeningQuote = /(?:[0-9]{2}s?(?![A-Za-z0-9À-ɏ’]|\s*[x×*]\s*[0-9])|(?:til|tis|twas|em|cause)(?![A-Za-z0-9À-ɏ])|n’)/iy;
+
 /** Return whether the ’ at the given position closes a quotation opened with ‘
  *  @param {string} text - The text containing the ’
  *  @param {number} index - The position of the ’ in text
  *  @return {boolean} - True when an unclosed ‘ appears before index
 */
 function closesSingleQuotation(text, index) {
-    const before = text.substring(0, index);
-    return before.lastIndexOf('‘') > before.lastIndexOf('’');
+    let lastOpen = -1;
+    let lastClose = -1;
+    for (let i = 0; i < index; i++) {
+        const c = text.charAt(i);
+        if (c === '‘') {
+            elisionAfterOpeningQuote.lastIndex = i + 1;
+            if (!elisionAfterOpeningQuote.test(text)) {
+                lastOpen = i;
+            }
+        } else if (c === '’' && !isApostrophe(text, i) && !/^‘n’$/i.test(text.substring(i - 2, i + 1))) {
+            // the last condition skips the second mark of “rock ‘n’ roll”
+            lastClose = i;
+        }
+    }
+    return lastOpen > lastClose;
 }
 
 /** Return a new string where all occurrences of other non-metric units have been converted to metric

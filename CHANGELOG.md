@@ -9,6 +9,16 @@ and installed as its own add-on, `everything-metric@thomas10111` (see
 Every fix comes with a test in `test.mjs`. Quotations of page text below are
 verbatim, so they keep their original punctuation.
 
+## 3.5.2 (not released yet)
+
+### Fixed
+
+- Curly single quotes: a quotation is no longer converted to feet when it
+  contains an apostrophe (‘it’s north of 15’) or is a quoted number (‘15’).
+  A ‘ that shortens a word (the ‘90s, class of ‘99, ‘til, rock ‘n’ roll) no
+  longer hides real feet values later in the text, and a quoted size
+  (‘3 x 4’, ‘30 x 40’) is no longer converted as a surface in feet.
+
 ## 3.5.1 (2026-11-29)
 
 ### Fixed

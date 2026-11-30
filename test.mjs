@@ -220,6 +220,22 @@ function testClosingQuoteIsNotFeet() {
     // a ’ used as a feet symbol outside a quotation is still converted
     assert.equal(convert('a 6’ fence'), 'a 6’ (1.83 m)˜ fence');
     assert.equal(convert('‘nice’ said the 6’ man'), '‘nice’ said the 6’ (1.83 m)˜ man');
+    // an apostrophe inside the quotation does not close it
+    const withApostrophe = 'He said ‘it’s north of 15’ votes';
+    assert.equal(convert(withApostrophe), withApostrophe);
+    assert.equal(convert('‘We’re at 15’'), '‘We’re at 15’');
+    assert.equal(convert('‘Don’t say 20’ he said'), '‘Don’t say 20’ he said');
+    // a ‘ that shortens a word does not open a quotation
+    assert.equal(convert('Back in the ‘90s we built a 6’ fence'), 'Back in the ‘90s we built a 6’ (1.83 m)˜ fence');
+    assert.equal(convert('class of ‘99, a 6’ fence'), 'class of ‘99, a 6’ (1.83 m)˜ fence');
+    assert.equal(convert('rock ‘n’ roll on a 6’ stage'), 'rock ‘n’ roll on a 6’ (1.83 m)˜ stage');
+    assert.equal(convert('wait ‘til the 6’ fence'), 'wait ‘til the 6’ (1.83 m)˜ fence');
+    // a quoted two-digit number is not a shortened year (found in code review)
+    assert.equal(convert('He said ‘15’'), 'He said ‘15’');
+    // quoted dimensions are not surfaces in feet
+    assert.equal(convert('The plan was ‘3 x 4’'), 'The plan was ‘3 x 4’');
+    assert.equal(convert('The plan was ‘30 x 40’'), 'The plan was ‘30 x 40’');
+    assert.equal(convert('a 3 x 4’ rug'), 'a 3 x 4’ (0.91 × 1.22 m)˜ rug');
 }
 
 function testReplacePoundsAndOunces() {
