@@ -246,8 +246,48 @@ function testNumberAfterFullStop() {
     // a full stop before the number is not a decimal point (forecast.weather.gov)
     assert.equal(convertWithQuotes('Elev. 7 ft high'), 'Elev. 7 ft (2.13 m)˜ high');
     assert.equal(convertWithQuotes('a .5 ft gap'), 'a .5 ft (15 cm)˜ gap');
-    // a dash between two numbers is not a minus sign (issue #17)
-    assert.equal(convertWithQuotes('2,990 - 14,000 LBS'), '2,990 - 14,000 LBS (6,350.29 kg)˜');
+}
+
+function testRanges() {
+    setIncludeImproperSymbols(true);
+    // both ends of a range are converted, into the same unit (issue #17)
+    assert.equal(convertWithQuotes('2,990 - 14,000 LBS'), '2,990 - 14,000 LBS (1,356.24 to 6,350.29 kg)˜');
+    assert.equal(convertWithQuotes('2,990-14,000 LBS'), '2,990-14,000 LBS (1,356.24 to 6,350.29 kg)˜');
+    // a hyphen between two numbers is not a minus sign
+    assert.equal(convertWithQuotes('3-5 lbs'), '3-5 lbs (1.36 to 2.27 kg)˜');
+    assert.equal(convertWithQuotes('6-40 inches'), '6-40 inches (15.24 to 101.6 cm)˜');
+    assert.equal(convertWithQuotes('500 - 2,000 ft'), '500 - 2,000 ft (152.4 to 609.6 m)˜');
+    assert.equal(convertWithQuotes('5–60 mph'), '5–60 mph (8 to 97 km/h)˜');
+    assert.equal(convertWithQuotes('8 to 18 mph'), '8 to 18 mph (13 to 29 km/h)˜');
+    assert.equal(convertWithQuotes('The 14 to 16-mile hike'), 'The 14 to 16-mile (22.53 to 25.75 km)˜ hike');
+    assert.equal(convertWithQuotes('The 14- to 16-mile hike'), 'The 14- to 16-mile (22.53 to 25.75 km)˜ hike');
+    // “and” makes a range after “between”
+    assert.equal(convertWithQuotes('between 100 and 200 ft'), 'between 100 and 200 ft (30.48 to 60.96 m)˜');
+    assert.equal(convertWithQuotes('Between 2 and 3 cups'), 'Between 2 and 3 cups (473 to 710 mL)˜');
+    assert.equal(convertWithQuotes('between 5- and 10-foot walls'), 'between 5- and 10-foot (1.52 to 3.05 m)˜ walls');
+    assert.equal(convertWithQuotes('Add 2–3 cups'), 'Add 2–3 cups (473 to 710 mL)˜');
+    // the lower end uses the unit of the upper end
+    assert.equal(convertWithQuotes('0.5-3 lb'), '0.5-3 lb (0.23 to 1.36 kg)˜');
+    assert.equal(convertWithQuotes('0.5-2 miles'), '0.5-2 miles (0.8 to 3.22 km)˜');
+    // fractions, signs and space thousands separators in the lower end (code review)
+    assert.equal(convertWithQuotes('1/2-1 cup'), '1/2-1 cup (118 to 237 mL)˜');
+    assert.equal(convertWithQuotes('1 1/2 to 2 cups'), '1 1/2 to 2 cups (355 to 473 mL)˜');
+    assert.equal(convertWithQuotes('1-1/2 to 2 inches'), '1-1/2 to 2 inches (3.81 to 5.08 cm)˜');
+    assert.equal(convertWithQuotes('½-1 cup'), '½-1 cup (118 to 237 mL)˜');
+    assert.equal(convertWithQuotes('¼ to ½ cup'), '¼ to ½ cup (59 to 118 mL)˜');
+    assert.equal(convertWithQuotes('-500 to 2,000 ft'), '-500 to 2,000 ft (-152.4 to 609.6 m)˜');
+    assert.equal(convertWithQuotes('2 990 - 14 000 lbs'), '2 990 - 14 000 lbs (1,356.24 to 6,350.29 kg)˜');
+    // a lower end that is not smaller is not a range, except a range down to 0
+    assert.equal(convertWithQuotes('Route 66-5 miles'), 'Route 66-5 miles (8.05 km)˜');
+    assert.equal(convertWithQuotes('from 2007 to 3 miles'), 'from 2007 to 3 miles (4.83 km)˜');
+    assert.equal(convertWithQuotes('Braking, 70–0 mph'), 'Braking, 70–0 mph (113 to 0 km/h)˜');
+    // a number after “x” belongs to a size
+    assert.equal(convertWithQuotes('2 x 4 - 8 ft'), '2 x 4 - 8 ft (2.44 m)˜');
+    // not a range: a minus sign after a space, “and” without “between”
+    // (the converted value itself is wrong, -2,270 g, because negative values switch to
+    // the smaller unit; that is a separate bug)
+    assert.ok(!convertWithQuotes('a -5 lb change').includes(' to '));
+    assert.equal(convertWithQuotes('1 and 2 ft'), '1 and 2 ft (61 cm)˜');
 }
 
 function testQuotationMarkIsNotInches() {
@@ -414,6 +454,7 @@ function main() {
     testReplaceOtherUnits();
     testClosingQuoteIsNotFeet();
     testNumberAfterFullStop();
+    testRanges();
     testQuotationMarkIsNotInches();
     testUnitJoinedToNextWord();
     testReplacePoundsAndOunces();

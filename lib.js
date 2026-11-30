@@ -1349,11 +1349,18 @@ function replaceOtherUnit(text, match, conversion, matchIn, isUK, useMM, useGiga
         }
     }
 
-    const parsed = parseNumber(impStr);
+    const numberIndex = (match.index || 0) + fullmatch.indexOf(impStr);
+    // a - glued to a digit or a letter before it is a hyphen, not a minus sign
+    const hyphenated = /^[-−]/.test(impStr) && /[0-9A-Za-zÀ-ɏ¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(text.charAt(numberIndex - 1));
+    const parsed = parseNumber(hyphenated ? impStr.substring(1) : impStr);
     if (parsed === null) {
         return text;
     }
     const imp = parsed.value;
+    let lower = rangeLowerBound(text.substring(0, numberIndex) + (hyphenated ? '-' : ''));
+    if (lower !== null && !(lower < imp || imp === 0)) {
+        lower = null; // “Route 66-5 miles”, “from 2007 to 3 miles”: not a range (but “70–0 mph” is)
+    }
 
     if (conversion == inchConversion && / in /i.test(fullmatch) && imp > 1000) {
         return text; // prevents converting “1960 in Germany”
@@ -1372,11 +1379,66 @@ function replaceOtherUnit(text, match, conversion, matchIn, isUK, useMM, useGiga
     }
 
     const ret = applyConversion(imp, conversion, suffix, isUK, useMM, useGiga, useRounding);
-    const met = formatNumber(ret.met);
+    let met = formatNumber(ret.met);
+    if (lower !== null) {
+        // “2,990 - 14,000 LBS”: convert the lower end too, into the unit of the upper end
+        const retLower = applyConversion(lower, conversion, suffix, isUK, useMM, useGiga, useRounding);
+        const lowerMet = inUnit(retLower, ret.unit);
+        if (lowerMet !== null) {
+            met = formatNumber(roundNicely(lowerMet, useRounding)) + ' to ' + met;
+        }
+    }
     const metStr = formatConvertedValue(met, ret.unit, useBold, useBrackets);
 
     const insertIndex = (match.index || 0) + convertedValueInsertionOffset(fullmatch);
     return insertAt(text, metStr, insertIndex);
+}
+
+/** Return the lower end of a range that ends right before a value, as in “2,990 - 14,000 LBS”,
+ *  “14 to 16-mile”, “14- to 16-mile” or “between 100 and 200 ft”
+ *  (“and” only counts after “between”, since “1 and 2 ft” can also be a list)
+ *  @param {string} before - The text before the upper value
+ *  @return {number | null} - The lower value, or null when the value is not the end of a range
+*/
+function rangeLowerBound(before) {
+    const match = rangeWithDashOrToRegex.exec(before) || rangeWithBetweenRegex.exec(before);
+    if (match === null || match[1] === undefined) {
+        return null;
+    }
+    if (/[x×*]\s*$/i.test(before.substring(0, match.index + match[0].indexOf(match[1])))) {
+        return null; // “2 x 4 - 8 ft”: the 4 belongs to a size
+    }
+    const parsed = parseNumber(match[1].trim());
+    return parsed === null ? null : parsed.value;
+}
+
+// The lower end uses the same number syntax as any other value, so fractions
+// (“1 1/2 to 2 cups”, “½-1 cup”), signs and space thousands separators work
+const rangeWithDashOrToRegex = new RegExp('(?:^|[^0-9A-Za-zÀ-ɏ.,/¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])' + numberPattern + '(?:\\s*[-–—−]\\s*|-?\\s+to\\s+)$', 'i');
+const rangeWithBetweenRegex = new RegExp('\\bbetween\\s+' + numberPattern + '-?\\s+and\\s+$', 'i');
+
+/** @type{ { [unit: string]: [string, number] } } - Each metric unit with its base unit and its size in that base unit */
+const metricUnitSizes = {
+    'mm': ['m', 0.001], 'cm': ['m', 0.01], 'm': ['m', 1], 'km': ['m', 1000], 'Mm': ['m', 1e6], 'Gm': ['m', 1e9],
+    'g': ['g', 1], 'kg': ['g', 1000], 'Mg': ['g', 1e6], 'Gg': ['g', 1e9],
+    'mL': ['L', 0.001], 'L': ['L', 1], 'KL': ['L', 1000], 'ML': ['L', 1e6], 'GL': ['L', 1e9],
+};
+
+/** Express a converted value in another unit of the same kind, as in 226.8 g in kg
+ *  @param {import("./types").ValueWithUnit} value - The converted value
+ *  @param {string} unit - The unit to express it in
+ *  @return {number | null} - The value in that unit, or null when the units are not of the same kind
+*/
+function inUnit(value, unit) {
+    if (value.unit === unit) {
+        return value.met;
+    }
+    const from = metricUnitSizes[value.unit];
+    const to = metricUnitSizes[unit];
+    if (from === undefined || to === undefined || from[0] !== to[0]) {
+        return null;
+    }
+    return value.met * from[1] / to[1];
 }
 
 const letter = /[A-Za-zÀ-ɏ]/;

@@ -9,6 +9,25 @@ and installed as its own add-on, `everything-metric@thomas10111` (see
 Every fix comes with a test in `test.mjs`. Quotations of page text below are
 verbatim, so they keep their original punctuation.
 
+## 3.5.3 (not released yet)
+
+### Fixed
+
+- Both ends of a range are converted, into the unit of the upper end:
+  "2,990 - 14,000 LBS" now gets (1,356.24 to 6,350.29 kg) instead of only
+  (6,350.29 kg), and "8 to 18 mph" gets (13 to 29 km/h). This completes
+  upstream issue #17. Ranges are recognized with -, –, — and "to"
+  ("14 to 16-mile", "14- to 16-mile"), and with "and" after "between"
+  ("between 100 and 200 ft"). "and" alone ("1 and 2 ft") is not a range,
+  because it can also be a list. The lower end may be a fraction
+  ("1 1/2 to 2 cups", "½-1 cup"), negative or use space thousands
+  separators. A lower end that is not smaller than the upper end is not a
+  range ("Route 66-5 miles"), except a range down to 0 ("70–0 mph").
+- A hyphen right after a digit or a fraction is no longer a minus sign, so
+  "3-5 lbs" no longer becomes (-2,270 g) and "½-1 cup" no longer becomes
+  (-237 mL). This applies to units written as words or abbreviations; values
+  with the ' and " symbols, such as 14-16", still have this bug.
+
 ## 3.5.2 (2026-11-29)
 
 ### Fixed
