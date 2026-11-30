@@ -33,6 +33,8 @@ verbatim, so they keep their original punctuation.
   "in-depth", "lb-ft" (torque) and "foot-pounds" (energy). Other hyphenated
   forms such as "33-foot-wide", "3 in-diameter" and "10 lb-bag" are still
   converted.
+- The Alt+M shortcut ("Force convert all to Metric") failed with a
+  ReferenceError because of a misspelled variable name.
 
 ## 3.5.1 (2026-11-29)
 

@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 browser.runtime.onMessage.addListener(
   function(request, sender, sendResponse) {
-    if (request.command == "parse_page_now" && !isParsing) {
+    if (request.command == "parse_page_now" && !isparsing) {
         isparsing = true;
         updateExcludedNodes();
         walkTree(document.body);
