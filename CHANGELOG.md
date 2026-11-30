@@ -9,7 +9,7 @@ and installed as its own add-on, `everything-metric@thomas10111` (see
 Every fix comes with a test in `test.mjs`. Quotations of page text below are
 verbatim, so they keep their original punctuation.
 
-## 3.5.3 (not released yet)
+## 3.5.3 (2026-11-29)
 
 ### Fixed
 
