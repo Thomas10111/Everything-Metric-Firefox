@@ -275,6 +275,26 @@ function testQuotationMarkIsNotInches() {
     assert.equal(convertWithQuotes('cushions: 31 1/8 "'), 'cushions: 31 1/8 " (79.06 cm)˜');
 }
 
+function testUnitJoinedToNextWord() {
+    setIncludeImproperSymbols(true);
+    const unchanged = [
+        'a 1:200 stone-to-building ratio',
+        'and 53 in-flight accidents',
+        '163 lb-ft of torque',
+        '30,000,000 foot-pounds force',
+        'an in-depth look',
+    ];
+    for (const text of unchanged) {
+        assert.equal(convertWithQuotes(text), text);
+    }
+    // compound adjectives and other hyphenated words are still converted
+    assert.equal(convertWithQuotes('a 33-foot-wide road'), 'a 33-foot- (10.06 m)˜wide road');
+    assert.equal(convertWithQuotes('a 10 ft-tall wall'), 'a 10 ft- (3.05 m)˜tall wall');
+    assert.equal(convertWithQuotes('a 3 in-diameter pipe'), 'a 3 in- (7.62 cm)˜diameter pipe');
+    assert.equal(convertWithQuotes('a 10 lb-bag'), 'a 10 lb- (4.54 kg)˜bag');
+    assert.equal(convertWithQuotes('a 5 mile-radius'), 'a 5 mile- (8.05 km)˜radius');
+}
+
 function testReplacePoundsAndOunces() {
     assert.equal(replacePoundsAndOunces('1 lb 2 oz', false, false, false, false), '1 lb 2 oz (0.51 kg)˜');
 }
@@ -395,6 +415,7 @@ function main() {
     testClosingQuoteIsNotFeet();
     testNumberAfterFullStop();
     testQuotationMarkIsNotInches();
+    testUnitJoinedToNextWord();
     testReplacePoundsAndOunces();
     testReplaceSurfaceInFeet();
     testReplaceSurfaceInInches();

@@ -1419,6 +1419,31 @@ function closesSingleQuotation(text, index) {
     return lastOpen > lastClose;
 }
 
+// Words that, joined to a unit by a hyphen, make a different word or unit:
+// “stone-to-building”, “in-flight”, “in-depth”, “lb-ft” (torque), “foot-pounds” (energy)
+const notAUnitAfterHyphen = /^(?:to|flight|depth|house|line|laws?|store|game|ft|lbs?|pounds?|foot|feet)(?![A-Za-zÀ-ɏ])/i;
+
+/** Return whether a matched unit is the start of a hyphenated word, as in “a 1:200 stone-to-building ratio”.
+ *  Only the words in notAUnitAfterHyphen count, so “a 3 in-diameter pipe” and “a 10 lb-bag” are still converted.
+ *  A hyphen on both sides of the unit is a compound adjective (“a 33-foot-wide road”) and is always converted.
+ *  @param {string} text - The text being converted
+ *  @param {RegExpExecArray} match - The match of getOtherUnitsRegex()
+ *  @param {string} unit - The unit as written in the text
+ *  @return {boolean} - True when the unit is joined to the next word and the number is not joined to the unit
+*/
+function isJoinedToNextWord(text, match, unit) {
+    const fullmatch = match[0];
+    if (!/[-−]$/.test(fullmatch)) {
+        return false;
+    }
+    const rest = text.substring(match.index + fullmatch.length);
+    if (!notAUnitAfterHyphen.test(rest)) {
+        return false;
+    }
+    const unitIndex = fullmatch.toLowerCase().lastIndexOf(unit.toLowerCase());
+    return !/[-−]/.test(fullmatch.charAt(unitIndex - 1));
+}
+
 /** Return a new string where all occurrences of other non-metric units have been converted to metric
  *  @param {string} text - The original text
  *  @param {boolean} convertTablespoon - Whether to convert tablespoons
@@ -1453,6 +1478,9 @@ function replaceOtherUnits(text, convertTablespoon, convertTeaspoon, degWithoutF
         if (convertTeaspoon && unitsTeaspoon.regex !== undefined && unitsTeaspoon.regex.test(unit)) {
             text = replaceOtherUnit(text, match, unitsTeaspoon, matchIn, isUK, useMM, useGiga, useRounding, useBold, useBrackets);
             continue;
+        }
+        if (isJoinedToNextWord(text, match, unit)) {
+            continue; // “1:200 stone-to-building”, “in-flight”, “lb-ft”
         }
         if (unit === '’' && closesSingleQuotation(text, (match.index || 0) + fullmatch.indexOf('’'))) {
             continue; // “‘north of 15’” is a quotation, not 15 feet

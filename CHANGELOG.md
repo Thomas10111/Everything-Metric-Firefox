@@ -28,6 +28,11 @@ verbatim, so they keep their original punctuation.
   model name ("747SP-44"") or follows a number of 1000 or more
   ("NY 10118""). Sizes such as 12", 5' 10", 24"x18" and 12"W x 8"D x 4"H
   are still converted.
+- A unit joined by a hyphen to a word that turns it into something else
+  is no longer converted: "1:200 stone-to-building", "in-flight",
+  "in-depth", "lb-ft" (torque) and "foot-pounds" (energy). Other hyphenated
+  forms such as "33-foot-wide", "3 in-diameter" and "10 lb-bag" are still
+  converted.
 
 ## 3.5.1 (2026-11-29)
 
