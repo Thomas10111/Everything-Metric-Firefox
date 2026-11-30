@@ -1026,6 +1026,70 @@ function hasNumber(myString) {
     return /\d/.test(myString);
 }
 
+/** Return the position of the last “ before index that opens a quotation, ignoring “ used as an inch mark after a number
+ *  @param {string} text - The text to search
+ *  @param {number} index - Search before this position
+ *  @return {number} - The position, or -1 when there is none
+*/
+function lastOpeningDoubleQuote(text, index) {
+    for (let i = text.lastIndexOf('“', index - 1); i !== -1; i = text.lastIndexOf('“', i - 1)) {
+        const before = /\s/.test(text.charAt(i - 1)) ? text.charAt(i - 2) : text.charAt(i - 1);
+        if (!/[0-9¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(before)) {
+            return i;
+        }
+        if (i === 0) {
+            break;
+        }
+    }
+    return -1;
+}
+
+/** Decide whether a quotation mark used as an inch marker (", ”, “, '' or ’’) is really a quotation mark.
+ *  The proper inch symbol ″ is never a quotation mark.
+ *  @param {string} text - The text being converted
+ *  @param {number} index - Where the match starts in text
+ *  @param {string} fullMatch - The text matched by feetInchRegex
+ *  @param {string | undefined} feetStr - The feet part of the match, when there is one
+ *  @return {'opening' | 'closing' | 'inches'} - How the mark is used
+*/
+function quotationMarkUse(text, index, fullMatch, feetStr) {
+    const marker = /(["”“]|’’|''|″|′′)$/.exec(fullMatch);
+    if (marker === null || marker[1] === '″' || marker[1] === '′′') {
+        return 'inches';
+    }
+    const markerIndex = index + fullMatch.length - (marker[1] || '').length;
+    const rest = text.substring(index + fullMatch.length);
+    // “in 1931 "gold medal"”: a letter or digit right after the mark means it
+    // opens a quotation, except in sizes like 24"x18" or 12"W x 8"D x 4"H
+    if (/^[A-Za-z0-9À-ɏ]/.test(rest) && !/^[x×]\s?[0-9]/i.test(rest) && !/^[WDHL](?![A-Za-z])/i.test(rest)) {
+        return 'opening';
+    }
+    // “the “747” project”: the mark closes a quotation opened with “
+    // (a “ right after a number, as in 10“, is an inch mark and opens nothing)
+    if (marker[1] === '”' && lastOpeningDoubleQuote(text, markerIndex) > text.lastIndexOf('”', markerIndex - 1)) {
+        return 'closing';
+    }
+    if (feetStr) {
+        return 'inches'; // 5' 10" is a height
+    }
+    const digitIndex = fullMatch.search(/[0-9]/);
+    if (digitIndex === -1) {
+        return 'inches'; // only a Unicode fraction, as in ½"
+    }
+    // “Boeing 747SP-44"”: a number glued to letters is a model name (but the
+    // x in 24"x18" or 2x3" is a size)
+    const numberStart = index + digitIndex;
+    if (/[A-WYZa-wyzÀ-ɏ]-?$/.test(text.substring(0, numberStart).replace(/[+\-−]$/, '-'))) {
+        return 'closing';
+    }
+    // “NY 10118"”, “1945"”: nobody writes 1000 inches with a quotation mark
+    const inches = parseNumber(fullMatch.substring(digitIndex, markerIndex - index).trim());
+    if (inches !== null && inches.value >= 1000) {
+        return 'closing';
+    }
+    return 'inches';
+}
+
 /** Return a new string where all occurrences of lengths in feet and inches (“1' 2"”) have been converted to metric
  *  @param {string} text - The original text
  *  @param {boolean} includeImproperSymbols - Whether to use unofficial symbols for feet and inches
@@ -1075,6 +1139,17 @@ function replaceFeetAndInchesSymbol(text, includeImproperSymbols, convertBracket
         const inchStr = match[2];
         if (!feetStr && !inchStr) {
             continue;
+        }
+
+        if (includeImproperSymbols) {
+            const quoteUse = quotationMarkUse(text, match.index, match[0], feetStr);
+            if (quoteUse === 'opening') {
+                lastQuoteOpen = true;
+                continue;
+            }
+            if (quoteUse === 'closing') {
+                continue;
+            }
         }
 
         const feet = parseNumber(feetStr || '0');

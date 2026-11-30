@@ -250,6 +250,31 @@ function testNumberAfterFullStop() {
     assert.equal(convertWithQuotes('2,990 - 14,000 LBS'), '2,990 - 14,000 LBS (6,350.29 kg)˜');
 }
 
+function testQuotationMarkIsNotInches() {
+    setIncludeImproperSymbols(true);
+    const unchanged = [
+        'its 1931 "gold medal" for',
+        'in 1931, "That it is',
+        'Boeing 747 "Double Decker" model',
+        '747X vs A380 "How to Reduce Congestion"',
+        '"Maluti": Boeing 747SP-44"',
+        'New York, NY 10118"',
+        'the “747” project',
+        'D3D9 "but everyone"',
+        'Linux Mint 20.2 "Uma"',
+    ];
+    for (const text of unchanged) {
+        assert.equal(convertWithQuotes(text), text);
+    }
+    // real inches are still converted
+    assert.equal(convertWithQuotes('a 12" pizza'), 'a 12" (30.48 cm)˜ pizza');
+    assert.equal(convertWithQuotes('he is 5\' 10" tall'), 'he is 5\' 10" (1.78 m)˜ tall');
+    assert.equal(convertWithQuotes('Laser Cutter (24"x18")'), 'Laser Cutter (24" (60.96 cm)˜x18" (45.72 cm)˜)');
+    assert.equal(convertWithQuotes('Box 12"W x 8"D x 4"H'), 'Box 12" (30.48 cm)˜W x 8" (20.32 cm)˜D x 4" (10.16 cm)˜H');
+    assert.equal(convertWithQuotes('a 10“ ruler and a 12” pizza'), 'a 10“ (25.4 cm)˜ ruler and a 12” (30.48 cm)˜ pizza');
+    assert.equal(convertWithQuotes('cushions: 31 1/8 "'), 'cushions: 31 1/8 " (79.06 cm)˜');
+}
+
 function testReplacePoundsAndOunces() {
     assert.equal(replacePoundsAndOunces('1 lb 2 oz', false, false, false, false), '1 lb 2 oz (0.51 kg)˜');
 }
@@ -369,6 +394,7 @@ function main() {
     testReplaceOtherUnits();
     testClosingQuoteIsNotFeet();
     testNumberAfterFullStop();
+    testQuotationMarkIsNotInches();
     testReplacePoundsAndOunces();
     testReplaceSurfaceInFeet();
     testReplaceSurfaceInInches();

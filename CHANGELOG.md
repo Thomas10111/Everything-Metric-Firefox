@@ -22,6 +22,12 @@ verbatim, so they keep their original punctuation.
   "Elev. 7 ft" is now 2.13 m instead of 21 cm. A sign must now be directly
   followed by a digit, so "2,990 - 14,000 LBS" no longer gives a negative
   weight (upstream issue #17; only the upper value is converted).
+- A straight or curly double quotation mark after a number is no longer
+  read as inches when it opens a quotation ("1931 "gold medal"",
+  "Boeing 747 "Double Decker""), closes one ("the “747” project"), follows a
+  model name ("747SP-44"") or follows a number of 1000 or more
+  ("NY 10118""). Sizes such as 12", 5' 10", 24"x18" and 12"W x 8"D x 4"H
+  are still converted.
 
 ## 3.5.1 (2026-11-29)
 
