@@ -238,6 +238,18 @@ function testClosingQuoteIsNotFeet() {
     assert.equal(convert('a 3 x 4’ rug'), 'a 3 x 4’ (0.91 × 1.22 m)˜ rug');
 }
 
+// Cases found by running the extension over real pages (2026-11-29) and in code review
+const convertWithQuotes = (/** @type{string} */ text) => replaceAll(text, false, false, false, false, true, false, true, false, false, false, false, false, false, false);
+
+function testNumberAfterFullStop() {
+    setIncludeImproperSymbols(true);
+    // a full stop before the number is not a decimal point (forecast.weather.gov)
+    assert.equal(convertWithQuotes('Elev. 7 ft high'), 'Elev. 7 ft (2.13 m)˜ high');
+    assert.equal(convertWithQuotes('a .5 ft gap'), 'a .5 ft (15 cm)˜ gap');
+    // a dash between two numbers is not a minus sign (issue #17)
+    assert.equal(convertWithQuotes('2,990 - 14,000 LBS'), '2,990 - 14,000 LBS (6,350.29 kg)˜');
+}
+
 function testReplacePoundsAndOunces() {
     assert.equal(replacePoundsAndOunces('1 lb 2 oz', false, false, false, false), '1 lb 2 oz (0.51 kg)˜');
 }
@@ -356,6 +368,7 @@ function main() {
     testReplaceMilesPerGallon();
     testReplaceOtherUnits();
     testClosingQuoteIsNotFeet();
+    testNumberAfterFullStop();
     testReplacePoundsAndOunces();
     testReplaceSurfaceInFeet();
     testReplaceSurfaceInInches();

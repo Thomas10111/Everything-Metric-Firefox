@@ -18,6 +18,10 @@ verbatim, so they keep their original punctuation.
   A ‘ that shortens a word (the ‘90s, class of ‘99, ‘til, rock ‘n’ roll) no
   longer hides real feet values later in the text, and a quoted size
   (‘3 x 4’, ‘30 x 40’) is no longer converted as a surface in feet.
+- A full stop before a number is no longer read as a decimal point:
+  "Elev. 7 ft" is now 2.13 m instead of 21 cm. A sign must now be directly
+  followed by a digit, so "2,990 - 14,000 LBS" no longer gives a negative
+  weight (upstream issue #17; only the upper value is converted).
 
 ## 3.5.1 (2026-11-29)
 

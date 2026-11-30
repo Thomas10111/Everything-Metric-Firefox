@@ -7,10 +7,12 @@ const notInPlusQualifier = '(?!in\\s*(?:a|an|the|my|his|her|hers|their|theirs|ou
 const sqcu = '(?:[-− \u00A0]?(square|sq\\.?|cubic|cu\\.?))?';
 const skipempty = '^(?:\\s+)?';
 
+// A main number may start with a sign, and a leading . or , must be followed
+// by a digit, so that “Elev. 7 ft” is read as 7 and not as .7
 const numberPattern = [
     '(',
             // main number
-            '(?:[+\\-−\\d,\\.][\\d,  \\.]*(?:e[+\-]?[0-9]+)?)',
+            '(?:[+\\-−]?(?:\\d|[.,]\\d)[\\d,  \\.]*(?:e[+\-]?[0-9]+)?)',
         '|',
             // fraction
             '(?:',
@@ -22,7 +24,7 @@ const numberPattern = [
             ')',
         '|',
             // main number
-            '(?:[+\\-−\\d,\\.][\\d,  \\.]*(?:e[+\-]?[0-9]+)?)',
+            '(?:[+\\-−]?(?:\\d|[.,]\\d)[\\d,  \\.]*(?:e[+\-]?[0-9]+)?)',
             '(?:\\s*|-)',
             // fraction
             '(?:',
