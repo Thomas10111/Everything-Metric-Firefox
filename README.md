@@ -7,8 +7,7 @@ Example: 10 feet (3 m)˜
 ## This fork
 
 This fork fixes conversion bugs, each with a test, and is signed as its own add-on.
-See [CHANGELOG.md](CHANGELOG.md) for what changed and [SIGNING.md](SIGNING.md) for
-how to sign and install it.
+See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 Extension published here
 https://addons.mozilla.org/en-US/firefox/addon/everything-metric-converter/

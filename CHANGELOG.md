@@ -3,8 +3,7 @@
 This is a fork of [Everything Metric](https://github.com/m1l/Everything-Metric-Firefox)
 by Milos Paripovic. The last release on addons.mozilla.org is 3.4 (October 2019),
 and upstream `master` is at 3.5, which was never released. This fork is signed
-and installed as its own add-on, `everything-metric@thomas10111` (see
-[SIGNING.md](SIGNING.md)).
+and installed as its own add-on, `everything-metric@thomas10111`.
 
 Every fix comes with a test in `test.mjs`. Quotations of page text below are
 verbatim, so they keep their original punctuation.

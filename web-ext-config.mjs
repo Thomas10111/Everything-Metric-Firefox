@@ -14,7 +14,6 @@ export default {
         'types.d.ts',
         'web-ext-config.mjs',
         'README.md',
-        'SIGNING.md',
     ],
     build: {
         overwriteDest: true,
