@@ -5,7 +5,8 @@ export type Conversion = {
     unit2?: string, // alternate metric unit and SI prefix to use when useMM is set
     multiplier: number, // conversion factor from matched unit to metric unit and SI prefix
     multiplier2?: number, // conversion factor from matched unit to *alternate* metric unit andSI prefix
-    multipliercu?: number, // conversion factor to *litter* for volume (e.g. feet³)
+    multipliercu?: number, // conversion factor for volume (e.g. feet³), into unitcu
+    unitcu?: string, // metric unit for volume, liters when not set
     multiplierimp?: number, // conversion factor when isUK is set (using imperial unit instead of US customary units)
     forceround?: boolean, // whether to force rounding when the main unit is used
     forceround2?: boolean, // whether to force rounding when the alternate unit is used

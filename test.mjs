@@ -338,6 +338,16 @@ function testUnitJoinedToNextWord() {
     assert.equal(convertWithQuotes('a 5 mile-radius'), 'a 5 mile- (8.05 km)˜radius');
 }
 
+function testCubicYardsAndMiles() {
+    // cubic yards and miles used to give “(0 )”
+    assert.equal(convertWithQuotes('about 332,500,000 cubic miles of water'), 'about 332,500,000 cubic miles (1,385,920,456.96 km³)˜ of water');
+    assert.equal(convertWithQuotes('10 cu mi'), '10 cu mi (41.68 km³)˜');
+    assert.equal(convertWithQuotes('1,000 cubic yards'), '1,000 cubic yards (764.55 m³)˜');
+    assert.equal(convertWithQuotes('2-3 cubic yards'), '2-3 cubic yards (1.53 to 2.29 m³)˜');
+    // a unit without a volume is left as it is
+    assert.equal(convertWithQuotes('5 cubic pounds'), '5 cubic pounds');
+}
+
 function testReplacePoundsAndOunces() {
     assert.equal(replacePoundsAndOunces('1 lb 2 oz', false, false, false, false), '1 lb 2 oz (0.51 kg)˜');
 }
@@ -460,6 +470,7 @@ function main() {
     testRanges();
     testQuotationMarkIsNotInches();
     testUnitJoinedToNextWord();
+    testCubicYardsAndMiles();
     testReplacePoundsAndOunces();
     testReplaceSurfaceInFeet();
     testReplaceSurfaceInInches();

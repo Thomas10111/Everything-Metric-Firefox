@@ -133,12 +133,16 @@ const conversions = [
         regex: unitPattern('miles?|mi'),
         unit: 'km',
         multiplier: 1.60934,
-        forceround2: true
+        forceround2: true,
+        multipliercu: 4.168181825440579,
+        unitcu: 'km³'
     },
     {
         regex: unitPattern('yards?|yd'),
         unit: 'm',
-        multiplier: 0.9144
+        multiplier: 0.9144,
+        multipliercu: 0.764554857984,
+        unitcu: 'm³'
     },
     {
         regex: unitPattern('mph'),
@@ -910,10 +914,10 @@ function applyConversion(imp, conversion, suffix, isUK, useMM, useGiga, useRound
         met = roundMaybeNicely(imp * Math.pow(multiplier, 2), forceRounding, useRounding);
     else if (suffix === '³') {
         if (conversion.multipliercu === undefined) {
-            return { met: 0, unit: '' }; // TODO
+            return { met: 0, unit: '' }; // no volume for this unit, as in “cubic pounds”
         }
         met = roundMaybeNicely(imp * conversion.multipliercu, forceRounding, useRounding);
-        unit = 'L';
+        unit = conversion.unitcu || 'L';
         suffix = '';
     } else {
         met = roundMaybeNicely(imp * multiplier, forceRounding, useRounding);
@@ -1382,6 +1386,9 @@ function replaceOtherUnit(text, match, conversion, matchIn, isUK, useMM, useGiga
     }
 
     const ret = applyConversion(imp, conversion, suffix, isUK, useMM, useGiga, useRounding);
+    if (ret.unit === '') {
+        return text; // a unit without a volume: leave it instead of showing “(0 )”
+    }
     let met = formatNumber(ret.met);
     if (lower !== null) {
         // “2,990 - 14,000 LBS”: convert the lower end too, into the unit of the upper end
@@ -1425,6 +1432,7 @@ const metricUnitSizes = {
     'mm': ['m', 0.001], 'cm': ['m', 0.01], 'm': ['m', 1], 'km': ['m', 1000], 'Mm': ['m', 1e6], 'Gm': ['m', 1e9],
     'g': ['g', 1], 'kg': ['g', 1000], 'Mg': ['g', 1e6], 'Gg': ['g', 1e9],
     'mL': ['L', 0.001], 'L': ['L', 1], 'KL': ['L', 1000], 'ML': ['L', 1e6], 'GL': ['L', 1e9],
+    'm³': ['m³', 1], 'km³': ['m³', 1e9],
 };
 
 /** Express a converted value in another unit of the same kind, as in 226.8 g in kg
